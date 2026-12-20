@@ -404,13 +404,19 @@
   .filter-btn:hover{ color:var(--text); }
   .filter-btn.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
 
-  .renders-stage{ position:relative; height:460px; margin:0 auto; max-width:1180px; touch-action:pan-y; perspective:1400px; overflow:hidden; }
-  @media (max-width:760px){ .renders-stage{ height:280px; } }
-  @media (max-width:420px){ .renders-stage{ height:230px; } }
+  .stage-shell{ position:relative; width:100vw; margin-left:calc(50% - 50vw); }
+  .renders-stage{
+    position:relative; height:520px; width:100%; touch-action:pan-y; perspective:1400px; overflow:hidden;
+    /* full-bleed stage + soft edge fade: side cards dissolve instead of being chopped by a hard edge */
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+            mask-image:linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  }
+  @media (max-width:760px){ .renders-stage{ height:300px; } }
+  @media (max-width:420px){ .renders-stage{ height:250px; } }
   .stage-track{ position:absolute; inset:0; transform-style:preserve-3d; }
   .stage-card{
-    position:absolute; top:50%; left:50%; width:min(680px, 60%); aspect-ratio:16/9; border-radius:var(--radius);
-    overflow:hidden; cursor:pointer; transition:transform .65s cubic-bezier(.22,.9,.32,1), opacity .65s ease, box-shadow .4s;
+    position:absolute; top:50%; left:50%; width:min(680px, 62%); aspect-ratio:16/9; border-radius:var(--radius);
+    overflow:hidden; cursor:pointer; transition:transform .85s cubic-bezier(.22,.8,.24,1), opacity .85s ease, box-shadow .5s;
     background:#050408; border:1px solid var(--glass-border);
     transform-style:preserve-3d; backface-visibility:hidden; will-change:transform, opacity;
   }
@@ -437,12 +443,42 @@
     position:absolute; top:50%; transform:translateY(-50%); z-index:20; width:48px; height:48px; border-radius:50%;
     display:flex; align-items:center; justify-content:center; color:var(--text); font-size:20px;
   }
-  .stage-nav.prev{ left:-4px; } .stage-nav.next{ right:-4px; }
+  .stage-nav.prev{ left:max(16px, calc(50% - 600px)); } .stage-nav.next{ right:max(16px, calc(50% - 600px)); }
   @media (max-width:900px){ .stage-nav{ display:none; } }
   .stage-nav:hover{ border-color:var(--accent); color:var(--text); }
   .stage-dots{ display:flex; justify-content:center; gap:8px; margin-top:30px; }
   .stage-dot{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.18); transition:all .2s; }
   .stage-dot.active{ background:var(--accent); width:22px; border-radius:5px; }
+
+
+  /* ---------- EVENTS & INSTALLATIONS ---------- */
+  .events-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:24px; }
+  .event-card{
+    padding:0; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; text-align:left; color:inherit;
+    transition:transform .4s cubic-bezier(.22,.9,.32,1), border-color .3s, box-shadow .4s;
+  }
+  .event-card:hover{ transform:translateY(-6px); border-color:rgba(255,61,138,0.45); box-shadow:0 22px 60px rgba(255,61,138,0.16), 0 0 60px rgba(63,109,248,0.16); }
+  .event-photo{ position:relative; aspect-ratio:4/3; overflow:hidden; background:linear-gradient(135deg, rgba(255,61,138,0.28), rgba(63,109,248,0.28)); }
+  .event-photo img{ width:100%; height:100%; object-fit:cover; transition:transform .8s ease; }
+  .event-card:hover .event-photo img{ transform:scale(1.06); }
+  .event-photo.no-img img{ display:none; }
+  .event-photo.no-img::after{ content:'No photo yet'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:12px; color:var(--text-dim); }
+  .event-photo::before{ content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, transparent 55%, rgba(4,4,7,0.55) 100%); pointer-events:none; }
+  .event-chip, .event-count{
+    position:absolute; top:14px; z-index:2; font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    padding:6px 12px; border-radius:999px; color:var(--text); background:rgba(6,6,10,0.55); border:1px solid var(--glass-border);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .event-chip{ left:14px; display:flex; align-items:center; gap:7px; }
+  .event-count{ right:14px; }
+  .event-info{ padding:20px 22px 24px; }
+  .event-name{ font-family:var(--display); font-size:20px; font-weight:600; margin-bottom:14px; line-height:1.25; }
+  .event-details{ display:grid; gap:7px; font-family:var(--mono); font-size:12px; color:var(--text-dim); }
+  .event-details div{ display:flex; gap:12px; }
+  .event-details .k{ color:var(--text-faint); min-width:66px; flex-shrink:0; }
+  .event-details .v{ color:var(--text); }
+  .events-empty{ text-align:center; color:var(--text-faint); font-family:var(--mono); font-size:13px; grid-column:1/-1; padding:40px 0; }
+  @media (max-width:420px){ .events-grid{ grid-template-columns:1fr; } }
 
   /* ---------- MODAL ---------- */
   .modal-backdrop{ position:fixed; inset:0; background:rgba(3,3,6,0.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:200; display:none; align-items:center; justify-content:center; padding:24px; }
@@ -559,6 +595,7 @@
       <a href="#software">Toolkit</a>
       <a href="#experience">Experience</a>
       <a href="#work">Projects</a>
+      <a href="#events">Events</a>
       <a href="#contact">Contact</a>
     </div>
     <div class="nav-actions">
@@ -572,6 +609,7 @@
     <a href="#software">Toolkit</a>
     <a href="#experience">Experience</a>
     <a href="#work">Renders</a>
+    <a href="#events">Events</a>
     <a href="#contact">Contact</a>
     <a href="#" id="resumeNavMobile" class="btn-resume" download>⬇ Download résumé</a>
   </div>
@@ -653,12 +691,24 @@
       <div class="stage-sub reveal mono" id="stage-sub">Selected 3D work — drag, click a side render, or use the arrows</div>
       <div class="filters reveal" id="filters"></div>
 
-      <div class="renders-stage reveal" id="rendersStage">
+      <div class="stage-shell reveal">
         <button class="stage-nav prev glass" id="stagePrev" aria-label="Previous render">‹</button>
-        <div class="stage-track" id="stageTrack"></div>
+        <div class="renders-stage" id="rendersStage">
+          <div class="stage-track" id="stageTrack"></div>
+        </div>
         <button class="stage-nav next glass" id="stageNext" aria-label="Next render">›</button>
       </div>
       <div class="stage-dots" id="stageDots"></div>
+    </div>
+  </section>
+
+  <!-- ================= EVENTS & INSTALLATIONS ================= -->
+  <section id="events">
+    <div class="wrap">
+      <h2 class="stage-heading reveal">Events &amp; Installations</h2>
+      <div class="stage-sub reveal mono" id="events-sub">Live events, activations and installations — click a card for photos and details</div>
+      <div class="filters reveal" id="eventFilters"></div>
+      <div class="events-grid" id="eventsGrid"></div>
     </div>
   </section>
 
@@ -867,6 +917,38 @@ const CONFIG = {
       video: "images/MagicalTower_Github/MagicalTower_Video1.webm",
       gallery: ["images/MagicalTower_Github/Frame1.webp"],
       description: "Industrial water-reclamation rig prop, designed to read clearly as background set-dressing at a distance."
+    }
+  ],
+
+  /* ---------- EVENTS & INSTALLATIONS ----------
+     One entry per event / installation. Fields:
+     - eventName, client, location, date (free text, e.g. "Mar 2025"), year
+     - type: "Event", "Installation", "Exhibition", ... (creates the filter buttons automatically)
+     - role: what you did on the project (optional)
+     - image: cover photo; gallery: extra photos (shown in the pop-up)
+     - description: short write-up
+     Delete the sample entries below and add your own. Remove all entries to hide the section. */
+  events: [
+    {
+      eventName: "Sample Event Name", client: "Client Name", location: "Dubai, UAE",
+      date: "Mar 2025", year: "2025", type: "Event", role: "3D Visuals & Stage Content",
+      image: "images/Events/event1-cover.jpg",
+      gallery: ["images/Events/event1-01.jpg", "images/Events/event1-02.jpg"],
+      description: "Replace this with a short description of the event and your contribution."
+    },
+    {
+      eventName: "Sample Installation Name", client: "Client Name", location: "Riyadh, Saudi Arabia",
+      date: "Nov 2024", year: "2024", type: "Installation", role: "Real-time Visuals",
+      image: "images/Events/install1-cover.jpg",
+      gallery: ["images/Events/install1-01.jpg"],
+      description: "Replace this with a short description of the installation and your contribution."
+    },
+    {
+      eventName: "Sample Exhibition Name", client: "Client Name", location: "New Delhi, India",
+      date: "Aug 2024", year: "2024", type: "Exhibition", role: "Environment & VFX",
+      image: "images/Events/expo1-cover.jpg",
+      gallery: [],
+      description: "Replace this with a short description of the exhibition and your contribution."
     }
   ]
 };
@@ -1155,7 +1237,7 @@ function updateStagePositions(){
   const items = stageItems;
   if(items.length === 0) return;
   const stageWidth = rendersStage.clientWidth || 900;
-  const offsetUnit = Math.min(stageWidth * 0.30, 340);
+  const offsetUnit = Math.min(stageWidth * 0.30, 360);
   const cards = stageTrack.children;
 
   for(let i=0; i<items.length; i++){
@@ -1164,7 +1246,7 @@ function updateStagePositions(){
     const offset = wrappedOffset(i, stageIndex, items.length);
     const dist = Math.abs(offset);
     const scale = dist === 0 ? 1 : dist === 1 ? 0.64 : dist === 2 ? 0.46 : 0.34;
-    const opacity = dist === 0 ? 1 : dist === 1 ? 0.55 : dist === 2 ? 0.24 : 0;
+    const opacity = dist === 0 ? 1 : dist === 1 ? 0.7 : dist === 2 ? 0.34 : 0;
     const rotateY = offset === 0 ? 0 : (offset > 0 ? -16 : 16);
     const translateZ = -Math.min(dist, 3) * 130;
 
@@ -1209,6 +1291,49 @@ rendersStage.addEventListener('pointerup', e => {
   dragStartX = null;
 });
 
+/* ---------- Events & installations ---------- */
+const escHTML = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eventsGrid = document.getElementById('eventsGrid');
+const eventFiltersEl = document.getElementById('eventFilters');
+let activeEventType = 'All';
+
+function renderEvents(){
+  const list = CONFIG.events || [];
+  if(list.length === 0){ document.getElementById('events').style.display = 'none'; return; }
+  const types = ['All', ...new Set(list.map(e => e.type).filter(Boolean))];
+  eventFiltersEl.innerHTML = types.length > 2
+    ? types.map(t => `<button class="filter-btn ${t === activeEventType ? 'active' : ''}" data-type="${escHTML(t)}">${escHTML(t)}</button>`).join('')
+    : '';
+  eventFiltersEl.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { activeEventType = b.dataset.type; renderEvents(); }));
+
+  const shown = list.map((e, i) => Object.assign({}, e, { idx: i })).filter(e => activeEventType === 'All' || e.type === activeEventType);
+  eventsGrid.innerHTML = shown.map(e => {
+    const count = 1 + (e.gallery || []).filter(g => g !== e.image).length;
+    const row = (k, v) => v ? `<div><span class="k">${k}</span><span class="v">${escHTML(v)}</span></div>` : '';
+    return `
+      <article class="event-card glass" data-i="${e.idx}" tabindex="0" role="button" aria-label="${escHTML(e.eventName)}">
+        <div class="event-photo">
+          <img src="${escHTML(e.image)}" alt="${escHTML(e.eventName)}" loading="lazy" onerror="this.parentElement.classList.add('no-img')">
+          ${e.type ? `<span class="event-chip"><span class="cat-dot"></span>${escHTML(e.type)}</span>` : ''}
+          ${count > 1 ? `<span class="event-count">${count} photos</span>` : ''}
+        </div>
+        <div class="event-info">
+          <div class="event-name">${escHTML(e.eventName)}</div>
+          <div class="event-details">
+            ${row('Client', e.client)}${row('Location', e.location)}${row('Date', e.date || e.year)}${row('Role', e.role)}
+          </div>
+        </div>
+      </article>`;
+  }).join('') || '<div class="events-empty">No entries in this category yet.</div>';
+
+  eventsGrid.querySelectorAll('.event-card').forEach(card => {
+    const open = () => openEventModal(parseInt(card.dataset.i, 10));
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', ev => { if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); open(); } });
+  });
+  eventsGrid.querySelectorAll('.event-card').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+}
+
 /* ---------- modal ---------- */
 const modalBackdrop = document.getElementById('modalBackdrop');
 const modalMediaWrap = document.getElementById('modalMediaWrap');
@@ -1229,6 +1354,21 @@ function openModal(index){
     <div><span>Software</span><span>${currentProject.software}</span></div>
     <div><span>Detail</span><span>${currentProject.polycount}</span></div>
   `;
+  showModalMedia();
+  modalBackdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function openEventModal(index){
+  const e = CONFIG.events[index];
+  const photos = [e.image, ...(e.gallery || [])].filter((src, i, a) => src && a.indexOf(src) === i);
+  currentProject = { title: e.eventName, image: e.image, gallery: photos, video: '' };
+  currentMedia = buildMediaList(currentProject);
+  currentMediaIndex = 0;
+  modalCat.innerHTML = `<span class="cat-dot"></span>${escHTML(e.type || 'Event')} — ${escHTML(e.year || '')}`;
+  modalTitle.textContent = e.eventName;
+  modalDesc.textContent = e.description || '';
+  const m = (k, v) => v ? `<div><span>${k}</span><span>${escHTML(v)}</span></div>` : '';
+  modalMeta.innerHTML = m('Client', e.client) + m('Location', e.location) + m('Date', e.date || e.year) + m('Role', e.role);
   showModalMedia();
   modalBackdrop.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1377,6 +1517,7 @@ const io = new IntersectionObserver((entries) => {
   entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('in'); });
 }, { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+renderEvents();
 
 /* ---------- three.js scroll flythrough ---------- */
 /* The camera travels along a hand-placed path as the page scrolls, passing
